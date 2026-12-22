@@ -43,9 +43,9 @@ namespace Peephole
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private static readonly Dictionary<Kind, Brush> colors = new Dictionary<Kind, Brush>
         {
-            { Kind.Microphone, Paint("#D2402A") }, { Kind.Camera, Paint("#1F5C57") }, { Kind.Location, Paint("#B98422") }, { Kind.Screen, Paint("#4A5E96") }
+            { Kind.Microphone, Paint("#D2402A") }, { Kind.Camera, Paint("#1F78C1") }, { Kind.Location, Paint("#B98422") }, { Kind.Screen, Paint("#7A4FB5") }
         };
-        private static readonly Brush ink = Paint("#23262B"), muted = Paint("#575B61"), line = Paint("#DDD7C8"), band = Paint("#EBE6D9"), red = Paint("#A8321F");
+        private static readonly Brush ink = Paint("#1A2330"), muted = Paint("#525D6B"), line = Paint("#D3DBE5"), band = Paint("#EDF1F6"), red = Paint("#B3261E"), calm = Paint("#17375E"), alarm = Paint("#A3231B");
 
         private readonly Settings settings;
         private readonly History history;
@@ -257,7 +257,7 @@ namespace Peephole
             Find<Canvas>("Open").Visibility = watching.Count > 0 ? Visibility.Visible : Visibility.Hidden;
             Find<Canvas>("Shut").Visibility = watching.Count > 0 ? Visibility.Hidden : Visibility.Visible;
             Find<TextBlock>("State").Text = Headline();
-            Find<TextBlock>("State").Foreground = watching.Count > 0 ? red : ink;
+            Find<Border>("Door").Background = watching.Count > 0 ? alarm : calm;
             var first = watching.OrderBy(u => u.Start).FirstOrDefault();
             Find<TextBlock>("StateHint").Text = first == null ? Texts.Get("nobodyHint") : Texts.Get("since", first.Start.ToLocalTime().ToString("HH:mm", Texts.Culture), Texts.Length(first.Length(now)));
 
@@ -297,7 +297,7 @@ namespace Peephole
         {
             var chart = Find<Canvas>("Chart");
             chart.Children.Clear();
-            const double left = 100, lane = 30;
+            const double left = 108, lane = 30;
             double width = chart.ActualWidth - left;
             if (width < 50) return;
             Func<DateTime, double> x = t => left + width * Math.Max(0, Math.Min(1, (t - from).TotalSeconds / (now - from).TotalSeconds));
@@ -315,7 +315,7 @@ namespace Peephole
             {
                 double at = x(mark.ToUniversalTime());
                 Put(chart, new Rectangle { Width = 1, Height = 4 * lane - 4, Fill = line }, Math.Round(at), 0);
-                if (at < left + width - 46) Put(chart, new TextBlock { Text = mark.ToString(Days == 1 ? "HH:mm" : "d MMM", Texts.Culture), Foreground = muted, FontSize = 12 }, at + 3, 4 * lane);
+                if (at < left + width - 46) Put(chart, new TextBlock { Text = mark.ToString(Days == 1 ? "HH:mm" : "d MMM", Texts.Culture), Foreground = muted, FontSize = 13 }, at + 3, 4 * lane);
                 mark = Days == 1 ? mark.AddHours(4) : mark.AddDays(step);
             }
             foreach (var use in shown)
@@ -327,7 +327,7 @@ namespace Peephole
                 bar.ToolTip = Name(use.Program) + "\n" + Texts.When(use.Start, now) + ", " + (use.EndUnknown ? Texts.Get("endUnknown") : Texts.Length(use.Length(now)));
                 Put(chart, bar, a, (int)use.Kind * lane);
             }
-            Put(chart, new TextBlock { Text = Texts.Get("now"), Foreground = muted, FontSize = 12, Width = 40, TextAlignment = TextAlignment.Right }, left + width - 40, 4 * lane);
+            Put(chart, new TextBlock { Text = Texts.Get("now"), Foreground = muted, FontSize = 13, Width = 40, TextAlignment = TextAlignment.Right }, left + width - 40, 4 * lane);
         }
 
         private static void Put(Canvas canvas, UIElement what, double x, double y)
@@ -464,7 +464,7 @@ namespace Peephole
                 System.Windows.Documents.TextElement.SetFontFamily(root, window.FontFamily);
                 System.Windows.Documents.TextElement.SetFontSize(root, window.FontSize);
             }
-            var size = new Size(900, 720);
+            var size = new Size(900, 760);
             for (int i = 0; i < 2; i++)
             {
                 root.Measure(size);
@@ -474,7 +474,7 @@ namespace Peephole
                 root.Dispatcher.Invoke(new Action(() => { }), DispatcherPriority.ContextIdle);
             }
             root.UpdateLayout();
-            var bitmap = new RenderTargetBitmap(1800, 1440, 192, 192, PixelFormats.Pbgra32);
+            var bitmap = new RenderTargetBitmap(1800, 1520, 192, 192, PixelFormats.Pbgra32);
             bitmap.Render(root);
             using (var f = File.Create(path)) Save(bitmap, f);
         }
