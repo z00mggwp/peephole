@@ -15,6 +15,13 @@
 - **It points at strange ones**, such as a program that runs from a temporary folder or whose file is gone.
 - **It stays small.** No installation, no administrator, no driver. It never goes to the internet: there is no network code in it. It sleeps until Windows writes something down.
 
+With [Scoop](https://scoop.sh):
+
+```
+scoop bucket add z00 https://github.com/z00mggwp/scoop-bucket
+scoop install z00/peephole
+```
+
 ## Use
 
 Download [`Peephole.exe`](https://github.com/z00mggwp/peephole/releases/latest/download/Peephole.exe) and start it. The file is not signed, so Windows may ask: *More info*, then *Run anyway*. Closing the window leaves it running next to the clock.
